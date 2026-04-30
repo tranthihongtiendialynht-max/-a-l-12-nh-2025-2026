@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập Địa lí 12</title>
+    
+    <!-- Google Fonts: Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- React & Babel CDNs -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- MathJax for Formulas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* === BIẾN CSS & CÀI ĐẶT CHUNG === */
+        :root {
+            --primary: #1e3a8a; /* Xanh đậm */
+            --primary-light: #3b82f6;
+            --accent: #ca8a04;  /* Vàng đậm */
+            --accent-hover: #a16207;
+            --highlight: #db2777; /* Hồng đậm */
+            --highlight-hover: #be185d;
+            --bg-color: #f0fdf4; /* Xanh ngọc nhạt */
+            --text-main: #1f2937;
+            --text-light: #6b7280;
+            --white: #ffffff;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --border-radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* === ANIMATIONS === */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .animate-pop-in { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        /* === LAYOUT === */
+        #root {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* === TYPOGRAPHY === */
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--text-main);
+        }
+
+        /* === BUTTONS === */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary { background-color: var(--primary); color: var(--white); }
+        .btn-primary:hover { background-color: var(--primary-light); }
+        
+        .btn-accent { background-color: var(--accent); color: var(--white); font-size: 1.3rem; padding: 15px 30px; width: 100%; margin-top: 20px; }
+        .btn-accent:hover { background-color: var(--accent-hover); }
+
+        .btn-highlight { background-color: var(--highlight); color: var(--white); }
+        .btn-highlight:hover { background-color: var(--highlight-hover); }
+        
+        .btn-outline { background-color: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background-color: var(--primary); color: var(--white); }
+
+        /* === HOME COMPONENTS === */
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topic-card {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .topic-card:hover, .topic-card.selected {
+            border-color: var(--primary);
+            background-color: #eff6ff;
+            transform: translateY(-3px);
+        }
+
+        .topic-card.selected {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        /* === QUIZ COMPONENTS === */
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background-color: #e2e8f0;
+            border-radius: 9999px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--highlight);
+            border-radius: 9999px;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .question-level {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        .level-Nhận-biết { background-color: #dcfce7; color: #166534; }
+        .level-Thông-hiểu { background-color: #fef08a; color: #854d0e; }
+        .level-Vận-dụng { background-color: #fed7aa; color: #9a3412; }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--primary);
+        }
+
+        /* Options for Multiple Choice */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-item {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary-light);
+            background-color: #eff6ff;
+        }
+
+        .option-item.selected {
+            border-color: var(--primary);
+            background-color: #eff6ff;
+            font-weight: 700;
+        }
+
+        .option-label {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 30px;
+            height: 30px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        /* Inputs for Fill Blank */
+        .fill-blank-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .fill-blank-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Matching component */
+        .matching-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .matching-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f8fafc;
+            padding: 10px 15px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .matching-left {
+            flex: 1;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .matching-select {
+            flex: 1;
+            padding: 10px;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        /* Quiz Footer */
+        .quiz-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #e2e8f0;
+        }
+
+        /* === RESULT COMPONENTS === */
+        .result-container {
+            text-align: center;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            font-size: 3rem;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(30, 58, 138, 0.3);
+            border: 8px solid #eff6ff;
+        }
+
+        .score-total {
+            font-size: 1.2rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .feedback-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--highlight);
+            margin-bottom: 30px;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        /* --- FORM LƯU ĐIỂM --- */
+        .save-score-form {
+            margin: 20px auto 30px;
+            padding: 15px 20px;
+            background: #eff6ff;
+            border: 2px dashed var(--primary-light);
+            border-radius: 15px;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .save-score-form input {
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            font-size: 1.1rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .save-score-form input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container { padding: 20px; border-radius: 15px; }
+            h1 { font-size: 2rem; }
+            .question-text { font-size: 1.3rem; }
+            .matching-row { flex-direction: column; align-items: stretch; gap: 8px; }
+            .btn { width: 100%; margin-bottom: 10px; }
+            .quiz-footer { flex-direction: column; gap: 10px; }
+            .result-actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // ==========================================
+        // 1. DỮ LIỆU CÂU HỎI (QUESTION BANK)
+        // ==========================================
+        const topics = [
+            { id: 1, name: "Vị trí địa lí và phạm vi lãnh thổ" },
+            { id: 2, name: "Thiên nhiên nhiệt đới ẩm gió mùa" },
+            { id: 3, name: "Sự phân hoá thiên nhiên" },
+            { id: 4, name: "Tài nguyên và môi trường" },
+            { id: 5, name: "Dân số Việt Nam" }
+        ];
+
+        // Tạo 50 câu hỏi mẫu (10 câu / chủ đề, đủ 3 dạng, đủ 3 mức độ)
+        const rawQuestions = [
+            // CHỦ ĐỀ 1: VỊ TRÍ ĐỊA LÍ
+            { id: 101, topicId: 1, level: "Nhận biết", type: "multiple-choice", question: "Điểm cực Bắc phần đất liền nước ta thuộc tỉnh nào sau đây?", options: ["Hà Giang", "Cao Bằng", "Lào Cai", "Lai Châu"], answer: 0 },
+            { id: 102, topicId: 1, level: "Nhận biết", type: "multiple-choice", question: "Quốc gia nào sau đây không có chung đường biên giới trên đất liền với Việt Nam?", options: ["Trung Quốc", "Lào", "Campuchia", "Thái Lan"], answer: 3 },
+            { id: 103, topicId: 1, level: "Thông hiểu", type: "multiple-choice", question: "Lãnh thổ nước ta trải dài trên nhiều vĩ độ dẫn đến hệ quả nào sau đây?", options: ["Thiên nhiên có sự phân hoá theo chiều Bắc - Nam.", "Thiên nhiên có sự phân hoá theo chiều Đông - Tây.", "Có nhiều đồi núi.", "Tài nguyên khoáng sản phong phú."], answer: 0 },
+            { id: 104, topicId: 1, level: "Thông hiểu", type: "fill-blank", question: "Phần đất liền nước ta nằm trong hệ tọa độ địa lí: vĩ độ ...... đến 23°23'B.", answerText: "8°34'B" },
+            { id: 105, topicId: 1, level: "Vận dụng", type: "matching", question: "Ghép nối các điểm cực trên đất liền với tỉnh tương ứng:", pairs: [{left: "Cực Đông", right: "Khánh Hòa"}, {left: "Cực Tây", right: "Điện Biên"}, {left: "Cực Nam", right: "Cà Mau"}] },
+            { id: 106, topicId: 1, level: "Nhận biết", type: "fill-blank", question: "Vùng biển thuộc chủ quyền quốc gia trên biển, rộng 12 hải lí được gọi là vùng ......?", answerText: "lãnh hải" },
+            { id: 107, topicId: 1, level: "Thông hiểu", type: "matching", question: "Ghép nối bộ phận vùng biển với đặc điểm:", pairs: [{left: "Nội thủy", right: "Vùng nước tiếp giáp với đất liền, ở phía trong đường cơ sở"}, {left: "Lãnh hải", right: "Vùng biển thuộc chủ quyền quốc gia trên biển"}, {left: "Đặc quyền kinh tế", right: "Vùng biển rộng 200 hải lí tính từ đường cơ sở"}] },
+            { id: 108, topicId: 1, level: "Vận dụng", type: "multiple-choice", question: "Ý nghĩa kinh tế lớn nhất của vị trí địa lí nước ta là:", options: ["Tạo điều kiện giao lưu thuận lợi với các nước trong khu vực và thế giới.", "Quy định thiên nhiên mang tính chất nhiệt đới ẩm gió mùa.", "Có nhiều tài nguyên khoáng sản.", "Phát triển nền nông nghiệp nhiệt đới."], answer: 0 },
+            { id: 109, topicId: 1, level: "Nhận biết", type: "multiple-choice", question: "Đường bờ biển nước ta dài bao nhiêu km?", options: ["3260 km", "2360 km", "3620 km", "2630 km"], answer: 0 },
+            { id: 110, topicId: 1, level: "Thông hiểu", type: "fill-blank", question: "Hệ tọa độ địa lí trên đất liền của nước ta, điểm cực Tây thuộc tỉnh ......", answerText: "Điện Biên" },
+
+            // CHỦ ĐỀ 2: THIÊN NHIÊN NHIỆT ĐỚI ẨM GIÓ MÙA
+            { id: 201, topicId: 2, level: "Nhận biết", type: "multiple-choice", question: "Tính chất nhiệt đới của khí hậu nước ta được quy định bởi vị trí:", options: ["Nằm trong vùng nội chí tuyến.", "Tiếp giáp Biển Đông.", "Nằm trong khu vực gió mùa.", "Nơi giao lưu của các luồng sinh vật."], answer: 0 },
+            { id: 202, topicId: 2, level: "Nhận biết", type: "multiple-choice", question: "Loại gió hoạt động quanh năm ở nước ta là:", options: ["Gió Tín phong", "Gió mùa mùa đông", "Gió mùa mùa hạ", "Gió phơn Tây Nam"], answer: 0 },
+            { id: 203, topicId: 2, level: "Thông hiểu", type: "multiple-choice", question: "Nguyên nhân chủ yếu gây mưa vào mùa hạ cho cả nước là do hoạt động của:", options: ["Gió mùa Tây Nam và dải hội tụ nhiệt đới.", "Gió mùa Đông Bắc và bão.", "Gió Tín phong bán cầu Bắc.", "Gió phơn Tây Nam."], answer: 0 },
+            { id: 204, topicId: 2, level: "Thông hiểu", type: "fill-blank", question: "Gió mùa mùa đông hoạt động ở miền Bắc nước ta có hướng chính là hướng ......", answerText: "Đông Bắc" },
+            { id: 205, topicId: 2, level: "Vận dụng", type: "matching", question: "Ghép nối loại gió với đặc điểm thời tiết ở miền Bắc:", pairs: [{left: "Gió mùa Đông Bắc (đầu mùa)", right: "Lạnh khô"}, {left: "Gió mùa Đông Bắc (cuối mùa)", right: "Lạnh ẩm, mưa phùn"}, {left: "Gió mùa Tây Nam", right: "Nóng ẩm, mưa nhiều"}] },
+            { id: 206, topicId: 2, level: "Nhận biết", type: "fill-blank", question: "Hệ sinh thái rừng nguyên sinh đặc trưng cho khí hậu nước ta là rừng rậm nhiệt đới ẩm lá ......", answerText: "rộng thường xanh" },
+            { id: 207, topicId: 2, level: "Thông hiểu", type: "matching", question: "Ghép nối nguyên nhân với hệ quả khí hậu:", pairs: [{left: "Hình dáng lãnh thổ hẹp ngang, kéo dài", right: "Biển xâm nhập sâu vào đất liền"}, {left: "Hoạt động của gió mùa", right: "Khí hậu phân mùa rõ rệt"}, {left: "Nằm trong nội chí tuyến", right: "Nền nhiệt độ cao, bức xạ lớn"}] },
+            { id: 208, topicId: 2, level: "Vận dụng", type: "multiple-choice", question: "Khó khăn lớn nhất của thiên nhiên nhiệt đới ẩm gió mùa đối với sản xuất nông nghiệp là:", options: ["Tính thất thường của thời tiết.", "Thiếu nước nghiêm trọng vào mùa khô.", "Đất đai dễ bị rửa trôi.", "Nhiều sâu bệnh phá hoại mùa màng."], answer: 0 },
+            { id: 209, topicId: 2, level: "Nhận biết", type: "multiple-choice", question: "Sông ngòi nước ta có đặc điểm nào sau đây?", options: ["Mạng lưới dày đặc, nhiều nước, giàu phù sa.", "Mạng lưới thưa thớt, ít nước.", "Chủ yếu là sông lớn, chảy theo hướng Tây - Đông.", "Sông ngòi ngắn, dốc, ít phù sa."], answer: 0 },
+            { id: 210, topicId: 2, level: "Vận dụng", type: "fill-blank", question: "Quá trình phong hoá hoá học diễn ra mạnh mẽ ở vùng nhiệt đới ẩm gió mùa tạo nên lớp vỏ phong hoá dày, đất đặc trưng là đất ......", answerText: "feralit" },
+
+            // CHỦ ĐỀ 3: SỰ PHÂN HOÁ THIÊN NHIÊN
+            { id: 301, topicId: 3, level: "Nhận biết", type: "multiple-choice", question: "Ranh giới tự nhiên giữa miền Bắc và miền Nam nước ta là dãy núi nào?", options: ["Dãy Bạch Mã", "Dãy Hoành Sơn", "Dãy Trường Sơn Bắc", "Dãy Trường Sơn Nam"], answer: 0 },
+            { id: 302, topicId: 3, level: "Nhận biết", type: "multiple-choice", question: "Thiên nhiên phần lãnh thổ phía Bắc đặc trưng bởi khí hậu:", options: ["Nhiệt đới ẩm gió mùa có mùa đông lạnh.", "Cận xích đạo gió mùa.", "Nhiệt đới khô.", "Ôn đới gió mùa."], answer: 0 },
+            { id: 303, topicId: 3, level: "Thông hiểu", type: "multiple-choice", question: "Sự phân hoá thiên nhiên theo độ cao ở nước ta biểu hiện rõ nhất ở:", options: ["Sự thay đổi của thảm thực vật và đất.", "Sự thay đổi của lượng mưa.", "Sự thay đổi của hướng gió.", "Sự thay đổi của mạng lưới sông ngòi."], answer: 0 },
+            { id: 304, topicId: 3, level: "Thông hiểu", type: "fill-blank", question: "Đai ôn đới gió mùa trên núi chỉ có ở vùng núi Tây Bắc từ độ cao trên ...... mét.", answerText: "2600" },
+            { id: 305, topicId: 3, level: "Vận dụng", type: "matching", question: "Ghép nối các đai cao với đặc điểm sinh vật chính:", pairs: [{left: "Đai nhiệt đới chân núi", right: "Rừng nhiệt đới lá rộng thường xanh"}, {left: "Đai cận nhiệt đới gió mùa", right: "Rừng dẻ, re, rừng thông"}, {left: "Đai ôn đới gió mùa", right: "Thực vật ôn đới (lãnh sam, thiết sam)"}] },
+            { id: 306, topicId: 3, level: "Nhận biết", type: "fill-blank", question: "Miền tự nhiên có địa hình cao nhất nước ta là miền Tây Bắc và Bắc ......", answerText: "Trung Bộ" },
+            { id: 307, topicId: 3, level: "Thông hiểu", type: "matching", question: "Ghép nối miền địa lí với đặc điểm nổi bật:", pairs: [{left: "Miền Bắc và Đông Bắc Bắc Bộ", right: "Đồi núi thấp, gió mùa Đông Bắc hoạt động mạnh"}, {left: "Miền Tây Bắc và Bắc Trung Bộ", right: "Địa hình cao, dãy Hoàng Liên Sơn đồ sộ"}, {left: "Miền Nam Trung Bộ và Nam Bộ", right: "Khí hậu cận xích đạo, đồng bằng rộng lớn"}] },
+            { id: 308, topicId: 3, level: "Vận dụng", type: "multiple-choice", question: "Nguyên nhân chính tạo nên sự phân hoá thiên nhiên theo chiều Bắc - Nam là do:", options: ["Lãnh thổ kéo dài và sự giảm sút tác động của gió mùa Đông Bắc.", "Sự đa dạng của địa hình.", "Tác động của biển Đông.", "Sự khác biệt về cấu trúc địa chất."], answer: 0 },
+            { id: 309, topicId: 3, level: "Nhận biết", type: "multiple-choice", question: "Cảnh quan thiên nhiên tiêu biểu của phần lãnh thổ phía Nam là:", options: ["Đới rừng cận xích đạo gió mùa.", "Đới rừng nhiệt đới gió mùa.", "Rừng xích đạo ẩm.", "Rừng thưa xavan."], answer: 0 },
+            { id: 310, topicId: 3, level: "Thông hiểu", type: "fill-blank", question: "Sự phân hóa thiên nhiên theo Đông - Tây ở vùng đồi núi chủ yếu do tác động kết hợp của gió mùa với hướng của các ......", answerText: "dãy núi" },
+
+            // CHỦ ĐỀ 4: TÀI NGUYÊN VÀ MÔI TRƯỜNG
+            { id: 401, topicId: 4, level: "Nhận biết", type: "multiple-choice", question: "Vấn đề môi trường quan trọng nhất ở nước ta hiện nay là:", options: ["Mất cân bằng sinh thái và ô nhiễm môi trường.", "Cạn kiệt tài nguyên khoáng sản.", "Thiếu nước ngọt vào mùa khô.", "Biến đổi khí hậu toàn cầu."], answer: 0 },
+            { id: 402, topicId: 4, level: "Nhận biết", type: "multiple-choice", question: "Loại rừng có diện tích lớn nhất nước ta hiện nay là:", options: ["Rừng phòng hộ", "Rừng đặc dụng", "Rừng sản xuất", "Rừng ngập mặn"], answer: 2 },
+            { id: 403, topicId: 4, level: "Thông hiểu", type: "multiple-choice", question: "Nguyên nhân chủ yếu làm thu hẹp diện tích rừng tự nhiên ở nước ta thời gian qua là do:", options: ["Khai thác quá mức và cháy rừng.", "Chiến tranh tàn phá.", "Chuyển đổi mục đích sử dụng đất.", "Biến đổi khí hậu."], answer: 0 },
+            { id: 404, topicId: 4, level: "Thông hiểu", type: "fill-blank", question: "Biện pháp quan trọng nhất để bảo vệ đa dạng sinh học ở nước ta là xây dựng và mở rộng hệ thống các vườn ......", answerText: "quốc gia" },
+            { id: 405, topicId: 4, level: "Vận dụng", type: "matching", question: "Ghép nối loại tài nguyên với biện pháp bảo vệ:", pairs: [{left: "Tài nguyên rừng", right: "Trồng rừng, đóng cửa rừng tự nhiên"}, {left: "Đất đai vùng núi", right: "Làm ruộng bậc thang, nông lâm kết hợp"}, {left: "Tài nguyên nước", right: "Sử dụng tiết kiệm, chống ô nhiễm"}] },
+            { id: 406, topicId: 4, level: "Nhận biết", type: "fill-blank", question: "Hiện tượng đất bị rửa trôi, bạc màu xảy ra mạnh nhất ở khu vực địa hình ......", answerText: "đồi núi" },
+            { id: 407, topicId: 4, level: "Thông hiểu", type: "matching", question: "Ghép nối thiên tai với vùng chịu ảnh hưởng nặng nhất:", pairs: [{left: "Bão, ngập lụt", right: "Đồng bằng duyên hải miền Trung"}, {left: "Lũ quét, sạt lở đất", right: "Vùng núi cao phía Bắc"}, {left: "Hạn hán, xâm nhập mặn", right: "Đồng bằng sông Cửu Long"}] },
+            { id: 408, topicId: 4, level: "Vận dụng", type: "multiple-choice", question: "Biện pháp hiệu quả nhất để phòng chống lũ lụt ở đồng bằng sông Hồng là:", options: ["Hệ thống đê điều.", "Trồng rừng đầu nguồn.", "Xây dựng các hồ chứa nước lớn.", "Khơi thông dòng chảy."], answer: 0 },
+            { id: 409, topicId: 4, level: "Nhận biết", type: "multiple-choice", question: "Vùng chịu ảnh hưởng nặng nề nhất của bão ở nước ta là:", options: ["Ven biển miền Trung.", "Đồng bằng sông Hồng.", "Đồng bằng sông Cửu Long.", "Ven biển Đông Bắc."], answer: 0 },
+            { id: 410, topicId: 4, level: "Vận dụng", type: "fill-blank", question: "Sự suy giảm đa dạng sinh học thể hiện rõ nhất ở sự suy giảm số lượng các loài sinh vật và suy giảm các hệ ...... tự nhiên.", answerText: "sinh thái" },
+
+            // CHỦ ĐỀ 5: DÂN SỐ VIỆT NAM
+            { id: 501, topicId: 5, level: "Nhận biết", type: "multiple-choice", question: "Đặc điểm nổi bật nhất của dân số nước ta hiện nay là:", options: ["Đông dân, có nhiều thành phần dân tộc.", "Gia tăng tự nhiên rất cao.", "Phân bố đồng đều.", "Cơ cấu dân số rất già."], answer: 0 },
+            { id: 502, topicId: 5, level: "Nhận biết", type: "multiple-choice", question: "Vùng có mật độ dân số cao nhất nước ta là:", options: ["Đồng bằng sông Hồng", "Đồng bằng sông Cửu Long", "Đông Nam Bộ", "Duyên hải Nam Trung Bộ"], answer: 0 },
+            { id: 503, topicId: 5, level: "Thông hiểu", type: "multiple-choice", question: "Dân cư nước ta phân bố không đồng đều gây khó khăn lớn nhất cho việc:", options: ["Sử dụng hợp lí nguồn lao động và khai thác tài nguyên.", "Phát triển y tế, giáo dục.", "Bảo vệ an ninh quốc phòng.", "Nâng cao chất lượng cuộc sống."], answer: 0 },
+            { id: 504, topicId: 5, level: "Thông hiểu", type: "fill-blank", question: "Hiện nay, tỉ lệ dân thành thị của nước ta đang có xu hướng ......", answerText: "tăng" },
+            { id: 505, topicId: 5, level: "Vận dụng", type: "matching", question: "Ghép nối vùng kinh tế với đặc điểm dân cư - lao động:", pairs: [{left: "Đồng bằng sông Hồng", right: "Mật độ cao nhất, lao động có trình độ cao"}, {left: "Tây Nguyên", right: "Mật độ thấp, thiếu lao động lành nghề"}, {left: "Đông Nam Bộ", right: "Thu hút nhiều lao động nhập cư nhất"}] },
+            { id: 506, topicId: 5, level: "Nhận biết", type: "fill-blank", question: "Lực lượng lao động nước ta chủ yếu tập trung ở khu vực kinh tế nông, lâm, ......", answerText: "ngư nghiệp" },
+            { id: 507, topicId: 5, level: "Thông hiểu", type: "matching", question: "Ghép nối đặc điểm dân số với hệ quả:", pairs: [{left: "Cơ cấu dân số trẻ", right: "Nguồn lao động dồi dào, năng động"}, {left: "Dân số đông", right: "Thị trường tiêu thụ rộng lớn"}, {left: "Gia tăng dân số còn nhanh", right: "Sức ép lớn đến kinh tế, xã hội, môi trường"}] },
+            { id: 508, topicId: 5, level: "Vận dụng", type: "multiple-choice", question: "Biện pháp chủ yếu để giải quyết việc làm ở khu vực nông thôn nước ta là:", options: ["Đa dạng hóa các hoạt động kinh tế, phát triển ngành nghề truyền thống.", "Đẩy mạnh đô thị hóa.", "Hạn chế gia tăng dân số.", "Xuất khẩu lao động."], answer: 0 },
+            { id: 509, topicId: 5, level: "Nhận biết", type: "multiple-choice", question: "Dân tộc chiếm đa số (hơn 85%) dân số nước ta là:", options: ["Dân tộc Kinh", "Dân tộc Tày", "Dân tộc Thái", "Dân tộc Mường"], answer: 0 },
+            { id: 510, topicId: 5, level: "Vận dụng", type: "fill-blank", question: "Sự chuyển dịch cơ cấu lao động theo ngành kinh tế nước ta hiện nay diễn ra theo hướng: giảm tỉ trọng lao động nông-lâm-ngư nghiệp, tăng tỉ trọng lao động công nghiệp-xây dựng và ......", answerText: "dịch vụ" }
+        ];
+
+        // Utility: Shuffle array
+        const shuffleArray = (array) => {
+            const newArr = [...array];
+            for (let i = newArr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+            }
+            return newArr;
+        };
+
+        // Utility: String normalizer cho fill-blank
+        const normalizeText = (text) => text ? text.toString().toLowerCase().trim() : '';
+
+        // ==========================================
+        // 2. COMPONENTS
+        // ==========================================
+
+        // --- Question Component ---
+        const Question = ({ question, currentAnswer, onAnswerChange }) => {
+            useEffect(() => {
+                // Re-render MathJax if formulas exist
+                if (window.MathJax) {
+                    window.MathJax.typesetPromise();
+                }
+            }, [question]);
+
+            // Handling Multiple Choice
+            if (question.type === 'multiple-choice') {
+                return (
+                    <div className="options-grid animate-fade-in">
+                        {question.options.map((opt, idx) => {
+                            const isSelected = currentAnswer === idx;
+                            return (
+                                <div 
+                                    key={idx} 
+                                    className={`option-item ${isSelected ? 'selected' : ''}`}
+                                    onClick={() => onAnswerChange(idx)}
+                                >
+                                    <span className="option-label">{String.fromCharCode(65 + idx)}</span>
+                                    <span>{opt}</span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                );
+            }
+
+            // Handling Fill Blank
+            if (question.type === 'fill-blank') {
+                return (
+                    <div className="animate-fade-in">
+                        <p style={{marginBottom: '15px', color: 'var(--text-light)', fontStyle: 'italic'}}>
+                            Nhập từ hoặc cụm từ thích hợp vào ô trống:
+                        </p>
+                        <input 
+                            type="text" 
+                            className="fill-blank-input"
+                            placeholder="Nhập câu trả lời của bạn..."
+                            value={currentAnswer || ''}
+                            onChange={(e) => onAnswerChange(e.target.value)}
+                        />
+                    </div>
+                );
+            }
+
+            // Handling Matching
+            if (question.type === 'matching') {
+                // Prepare right options for dropdowns (only compute once per question)
+                const rightOptions = useMemo(() => {
+                    return shuffleArray(question.pairs.map(p => p.right));
+                }, [question.id]);
+
+                // currentAnswer = { "Left string 1": "Right string A", ... }
+                const handleSelectChange = (leftStr, rightStr) => {
+                    const newAns = { ...(currentAnswer || {}) };
+                    newAns[leftStr] = rightStr;
+                    onAnswerChange(newAns);
+                };
+
+                return (
+                    <div className="matching-container animate-fade-in">
+                        <p style={{marginBottom: '10px', color: 'var(--text-light)', fontStyle: 'italic'}}>
+                            Chọn đáp án tương ứng để ghép nối:
+                        </p>
+                        {question.pairs.map((pair, idx) => (
+                            <div key={idx} className="matching-row">
+                                <div className="matching-left">{pair.left}</div>
+                                <select 
+                                    className="matching-select"
+                                    value={(currentAnswer && currentAnswer[pair.left]) || ""}
+                                    onChange={(e) => handleSelectChange(pair.left, e.target.value)}
+                                >
+                                    <option value="" disabled>-- Chọn đáp án --</option>
+                                    {rightOptions.map((opt, optIdx) => (
+                                        <option key={optIdx} value={opt}>{opt}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        ))}
+                    </div>
+                );
+            }
+
+            return null;
+        };
+
+        // --- Home Component ---
+        const Home = ({ onStart }) => {
+            const [selectedTopicId, setSelectedTopicId] = useState(null);
+
+            const handleStart = () => {
+                let selectedQuestions = [];
+                if (selectedTopicId) {
+                    // Lọc theo chủ đề
+                    selectedQuestions = rawQuestions.filter(q => q.topicId === selectedTopicId);
+                } else {
+                    // Trộn toàn bộ
+                    selectedQuestions = rawQuestions;
+                }
+                
+                // Trộn ngẫu nhiên và lấy tối đa 10 câu
+                selectedQuestions = shuffleArray(selectedQuestions).slice(0, 10);
+                onStart(selectedQuestions);
+            };
+
+            return (
+                <div className="animate-pop-in" style={{textAlign: 'center'}}>
+                    <h1>🌍 Ôn tập Địa lí 12</h1>
+                    <p style={{marginBottom: '20px', fontSize: '1.1rem', color: 'var(--text-light)'}}>
+                        Chọn một chủ đề để ôn tập hoặc làm bài ngẫu nhiên để kiểm tra kiến thức tổng hợp!
+                    </p>
+                    
+                    <div className="topic-grid">
+                        <div 
+                            className={`topic-card ${selectedTopicId === null ? 'selected' : ''}`}
+                            onClick={() => setSelectedTopicId(null)}
+                        >
+                            🌟 Trộn tất cả chủ đề
+                        </div>
+                        {topics.map(t => (
+                            <div 
+                                key={t.id}
+                                className={`topic-card ${selectedTopicId === t.id ? 'selected' : ''}`}
+                                onClick={() => setSelectedTopicId(t.id)}
+                            >
+                                {t.name}
+                            </div>
+                        ))}
+                    </div>
+
+                    <button className="btn btn-accent" onClick={handleStart}>
+                        🚀 Bắt đầu học ngay!
+                    </button>
+                </div>
+            );
+        };
+
+        // --- Quiz Component ---
+        const Quiz = ({ questions, onFinish }) => {
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [answers, setAnswers] = useState({}); // { questionId: answerData }
+
+            const currentQ = questions[currentIndex];
+            const progress = ((currentIndex + 1) / questions.length) * 100;
+
+            const handleAnswer = (ans) => {
+                setAnswers({ ...answers, [currentQ.id]: ans });
+            };
+
+            const handleNext = () => {
+                if (currentIndex < questions.length - 1) {
+                    setCurrentIndex(currentIndex + 1);
+                }
+            };
+
+            const handlePrev = () => {
+                if (currentIndex > 0) {
+                    setCurrentIndex(currentIndex - 1);
+                }
+            };
+
+            const handleSubmit = () => {
+                onFinish(answers);
+            };
+
+            // Check if current question is answered to enable Next/Submit
+            const isAnswered = () => {
+                const ans = answers[currentQ.id];
+                if (ans === undefined || ans === null || ans === '') return false;
+                if (currentQ.type === 'matching') {
+                    // Check if all pairs are matched
+                    return Object.keys(ans).length === currentQ.pairs.length;
+                }
+                return true;
+            };
+
+            const levelClass = currentQ.level.replace(/ /g, '-');
+
+            return (
+                <div className="animate-pop-in">
+                    <div className="quiz-header">
+                        <span className={`question-level level-${levelClass}`}>{currentQ.level}</span>
+                        <span>Câu {currentIndex + 1} / {questions.length}</span>
+                    </div>
+
+                    <div className="progress-container">
+                        <div className="progress-bar" style={{ width: `${progress}%` }}></div>
+                    </div>
+
+                    <div className="question-text">
+                        {currentQ.question}
+                    </div>
+
+                    {/* Dùng key để force re-render animation khi đổi câu */}
+                    <div key={currentQ.id}>
+                        <Question 
+                            question={currentQ} 
+                            currentAnswer={answers[currentQ.id]} 
+                            onAnswerChange={handleAnswer} 
+                        />
+                    </div>
+
+                    <div className="quiz-footer">
+                        <button 
+                            className="btn btn-outline" 
+                            onClick={handlePrev} 
+                            disabled={currentIndex === 0}
+                        >
+                            ⬅ Câu trước
+                        </button>
+                        
+                        {currentIndex < questions.length - 1 ? (
+                            <button 
+                                className="btn btn-primary" 
+                                onClick={handleNext}
+                                disabled={!isAnswered()}
+                            >
+                                Câu tiếp ➡
+                            </button>
+                        ) : (
+                            <button 
+                                className="btn btn-highlight" 
+                                onClick={handleSubmit}
+                            >
+                                Nộp bài ✔
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Result Component ---
+        const Result = ({ scoreData, onRetry, onHome }) => {
+            const { correct, total } = scoreData;
+            const score10 = ((correct / total) * 10).toFixed(1);
+            
+            // STATE CHO FORM LƯU ĐIỂM
+            const [playerName, setPlayerName] = useState("");
+            const [playerClass, setPlayerClass] = useState("");
+            const [isSubmitting, setIsSubmitting] = useState(false);
+            const [submitStatus, setSubmitStatus] = useState(null); // 'success' hoặc 'error'
+            
+            // ⚠️ QUAN TRỌNG: DÁN URL BẠN LẤY ĐƯỢC TỪ APPS SCRIPT VÀO ĐÂY ⚠️
+            const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7MC0SlbdmSOUIwoe8F6lrXP6k1a7ClW5wiINwQd0pKvhn74z3W8x7kQK1iz-4yGehaw/exec";
+
+            const handleSaveScore = () => {
+                if (!playerName.trim() || !playerClass.trim()) {
+                    alert("Vui lòng nhập đầy đủ tên và lớp của bạn nhé!");
+                    return;
+                }
+                
+                setIsSubmitting(true);
+                
+                // Dữ liệu sẽ gửi lên Sheet
+                const payload = {
+                    name: playerName,
+                    className: playerClass,
+                    score: score10,
+                    correct: correct,
+                    total: total
+                };
+
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Rất quan trọng để không bị lỗi CORS từ trình duyệt
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8',
+                    },
+                    body: JSON.stringify(payload)
+                })
+                .then(() => {
+                    setSubmitStatus('success');
+                    setIsSubmitting(false);
+                })
+                .catch((error) => {
+                    console.error('Lỗi khi lưu điểm:', error);
+                    setSubmitStatus('error');
+                    setIsSubmitting(false);
+                });
+            };
+
+            let feedback = "";
+            let fbColor = "";
+            
+            if (score10 >= 8) {
+                feedback = "Rất tốt! 🎉";
+                fbColor = "var(--primary)";
+            } else if (score10 >= 5) {
+                feedback = "Khá! Cố gắng thêm nhé. 💪";
+                fbColor = "var(--accent)";
+            } else {
+                feedback = "Cần cố gắng nhiều hơn. 📚";
+                fbColor = "var(--highlight)";
+            }
+
+            return (
+                <div className="result-container animate-pop-in">
+                    <h2>Kết quả của bạn</h2>
+                    
+                    <div className="score-circle">
+                        <div>{score10}</div>
+                        <div className="score-total">/ 10</div>
+                    </div>
+                    
+                    <div style={{fontSize: '1.2rem', marginBottom: '10px'}}>
+                        Bạn làm đúng <strong>{correct}</strong> / <strong>{total}</strong> câu.
+                    </div>
+                    
+                    <div className="feedback-text" style={{color: fbColor}}>
+                        {feedback}
+                    </div>
+
+                    {/* --- KHU VỰC LƯU ĐIỂM --- */}
+                    {submitStatus !== 'success' ? (
+                        <div className="save-score-form">
+                            <h3 style={{margin: 0, color: 'var(--primary)', fontSize: '1.2rem'}}>🏆 Ghi danh bảng vàng</h3>
+                            <input 
+                                type="text" 
+                                placeholder="Nhập tên của bạn..." 
+                                value={playerName}
+                                onChange={(e) => setPlayerName(e.target.value)}
+                                disabled={isSubmitting}
+                            />
+                            <input 
+                                type="text" 
+                                placeholder="Nhập lớp (VD: 12A1)..." 
+                                value={playerClass}
+                                onChange={(e) => setPlayerClass(e.target.value)}
+                                disabled={isSubmitting}
+                            />
+                            <button 
+                                className="btn btn-primary" 
+                                style={{width: '100%', padding: '10px'}}
+                                onClick={handleSaveScore}
+                                disabled={isSubmitting}
+                            >
+                                {isSubmitting ? "Đang gửi dữ liệu..." : "Lưu điểm của mình"}
+                            </button>
+                            {submitStatus === 'error' && (
+                                <p style={{color: '#dc2626', fontSize: '0.9rem', margin: 0}}>Có lỗi kết nối, chưa thể lưu điểm!</p>
+                            )}
+                        </div>
+                    ) : (
+                        <div className="save-score-form" style={{background: '#dcfce7', borderColor: '#22c55e', color: '#166534'}}>
+                            <h3 style={{margin: 0}}>🎉 Đã lưu điểm thành công!</h3>
+                        </div>
+                    )}
+
+                    <div className="result-actions">
+                        <button className="btn btn-primary" onClick={onRetry}>
+                            🔄 Làm lại bài này
+                        </button>
+                        <button className="btn btn-outline" onClick={onHome}>
+                            🏠 Về trang chủ
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Main App Component ---
+        const App = () => {
+            const [view, setView] = useState('home'); // home, quiz, result
+            const [activeQuestions, setActiveQuestions] = useState([]);
+            const [scoreData, setScoreData] = useState({ correct: 0, total: 0 });
+
+            const startQuiz = (questions) => {
+                setActiveQuestions(questions);
+                setView('quiz');
+                window.scrollTo(0, 0);
+            };
+
+            const evaluateAnswers = (userAnswers) => {
+                let correctCount = 0;
+
+                activeQuestions.forEach(q => {
+                    const uAns = userAnswers[q.id];
+                    if (uAns === undefined) return;
+
+                    if (q.type === 'multiple-choice') {
+                        if (uAns === q.answer) correctCount++;
+                    } 
+                    else if (q.type === 'fill-blank') {
+                        if (normalizeText(uAns) === normalizeText(q.answerText)) correctCount++;
+                    } 
+                    else if (q.type === 'matching') {
+                        let isCorrect = true;
+                        if (Object.keys(uAns).length !== q.pairs.length) isCorrect = false;
+                        else {
+                            for (let pair of q.pairs) {
+                                if (uAns[pair.left] !== pair.right) {
+                                    isCorrect = false;
+                                    break;
+                                }
+                            }
+                        }
+                        if (isCorrect) correctCount++;
+                    }
+                });
+
+                setScoreData({ correct: correctCount, total: activeQuestions.length });
+                setView('result');
+                window.scrollTo(0, 0);
+            };
+
+            return (
+                <div className="container">
+                    {view === 'home' && <Home onStart={startQuiz} />}
+                    {view === 'quiz' && <Quiz questions={activeQuestions} onFinish={evaluateAnswers} />}
+                    {view === 'result' && (
+                        <Result 
+                            scoreData={scoreData} 
+                            onRetry={() => {
+                                // Xáo trộn lại chính bộ câu hỏi này nếu người dùng bấm làm lại
+                                setActiveQuestions(shuffleArray([...activeQuestions]));
+                                setView('quiz');
+                            }}
+                            onHome={() => setView('home')} 
+                        />
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
